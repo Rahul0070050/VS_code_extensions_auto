@@ -1,29 +1,88 @@
 {
   "name": "ext",
   "displayName": "Autofill_extensions",
-  "description": "autofill file extensions",
-  "version": "1.0.0",
+  "description": "Automatically append your active language file extension when creating extensionless files",
+  "version": "1.1.0",
   "icon": "public/icon.jpg",
   "publisher": "rahulor",
   "engines": {
     "vscode": "^1.60.0"
   },
   "categories": [
-    "Languages",
-    "Extension Packs",
-    "Snippets"
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "file extension",
+    "autofill",
+    "productivity",
+    "rename"
   ],
   "activationEvents": [
     "onStartupFinished"
   ],
   "main": "./extension.js",
   "contributes": {
-
+    "commands": [
+      {
+        "command": "autofillExtensions.selectLanguage",
+        "title": "Autofill Extensions: Select Working Language"
+      },
+      {
+        "command": "autofillExtensions.toggle",
+        "title": "Autofill Extensions: Toggle Enable/Disable"
+      },
+      {
+        "command": "autofillExtensions.removeIdeaFolder",
+        "title": "Autofill Extensions: Remove .idea Folder"
+      }
+    ],
+    "configuration": {
+      "title": "Autofill Extensions",
+      "properties": {
+        "autofillExtensions.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable automatic file extension appending for newly created extensionless files."
+        },
+        "autofillExtensions.defaultLanguage": {
+          "type": "string",
+          "default": "",
+          "description": "Default language name (e.g. Python, JS, TS, React-TS) or extension (e.g. .svelte) used when no workspace language is saved."
+        },
+        "autofillExtensions.promptOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prompt to choose a working language on startup when no workspace or default language is configured."
+        },
+        "autofillExtensions.customMappings": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Custom language-to-extension mappings, e.g. { \"Svelte\": \".svelte\", \"Ruby\": \".rb\" }."
+        },
+        "autofillExtensions.ignoreFilenames": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Additional extensionless filenames (case-insensitive) to ignore alongside defaults like Dockerfile, Makefile, and LICENSE."
+        },
+        "autofillExtensions.autoRemoveIdeaFolder": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically move .idea folders in open workspace roots to the trash on startup."
+        }
+      }
+    }
   },
   "scripts": {
     "lint": "eslint .",
-    "pretest": "npm run lint",
-    "test": "node ./test/runTest.js"
+    "check": "node --check extension.js && node --check src/extensionUtils.js",
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "@types/glob": "^7.1.3",
