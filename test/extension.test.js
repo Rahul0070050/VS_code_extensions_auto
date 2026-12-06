@@ -59,7 +59,7 @@ function createVscodeHarness(initialOptions) {
 		show() {
 			this.shown = true;
 		},
-		dispose() {}
+		dispose() { }
 	};
 
 	const WorkspaceEdit = function () {
@@ -114,7 +114,7 @@ function createVscodeHarness(initialOptions) {
 		commands: {
 			registerCommand(name, fn) {
 				commands.set(name, fn);
-				return { dispose() {} };
+				return { dispose() { } };
 			}
 		},
 		workspace: {
@@ -134,11 +134,11 @@ function createVscodeHarness(initialOptions) {
 			},
 			onDidCreateFiles(fn) {
 				listeners.onDidCreateFiles.push(fn);
-				return { dispose() {} };
+				return { dispose() { } };
 			},
 			onDidChangeConfiguration(fn) {
 				listeners.onDidChangeConfiguration.push(fn);
-				return { dispose() {} };
+				return { dispose() { } };
 			},
 			fs: {
 				stat(uri) {
