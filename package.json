@@ -2,9 +2,13 @@
   "name": "ext",
   "displayName": "Autofill_extensions",
   "description": "Automatically append your active language file extension when creating extensionless files",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "icon": "public/icon.jpg",
   "publisher": "rahulor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rahul0070050/VS_code_extensions_auto.git"
+  },
   "engines": {
     "vscode": "^1.60.0"
   },

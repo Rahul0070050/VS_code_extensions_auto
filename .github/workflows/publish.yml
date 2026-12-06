@@ -1,0 +1,75 @@
+name: Publish to VS Code Marketplace
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to VS Code Marketplace (requires VSCE_PAT secret)'
+        type: boolean
+        default: true
+
+jobs:
+  verify-and-package:
+    name: Verify & Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Package .vsix
+        run: npx -y @vscode/vsce package --no-dependencies --skip-license -o autofill-extensions.vsix
+
+      - name: Upload .vsix artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autofill-extensions-vsix
+          path: autofill-extensions.vsix
+          retention-days: 14
+
+  publish:
+    name: Publish Extension
+    needs: verify-and-package
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check VSCE_PAT secret
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "::error::Missing VSCE_PAT repository secret. Create an Azure DevOps PAT with Marketplace (Manage) scope and add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Publish to Visual Studio Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx -y @vscode/vsce publish --no-dependencies --skip-license -p "$VSCE_PAT"
