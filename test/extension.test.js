@@ -12,7 +12,10 @@ function createUri(fsPath) {
 		path: uriPath,
 		with(change) {
 			const nextPath = change.path || uriPath;
-			const nextFsPath = nextPath.replace(/^\/([A-Za-z]:)/, '$1').replace(/\//g, path.sep);
+			const isWin = /^\/[A-Za-z]:/.test(nextPath);
+			const nextFsPath = isWin
+				? nextPath.replace(/^\/([A-Za-z]:)/, '$1').replace(/\//g, '\\')
+				: nextPath;
 			return createUri(nextFsPath);
 		},
 		toString() {
@@ -74,7 +77,10 @@ function createVscodeHarness(initialOptions) {
 		Uri: {
 			file: createUri,
 			joinPath(baseUri, ...segments) {
-				const joined = path.join(baseUri.fsPath, ...segments);
+				const isWin = /^[A-Za-z]:/.test(baseUri.fsPath);
+				const joined = isWin
+					? path.win32.join(baseUri.fsPath, ...segments)
+					: path.posix.join(baseUri.fsPath, ...segments);
 				return createUri(joined);
 			}
 		},
